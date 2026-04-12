@@ -26,6 +26,7 @@ const passport = require("passport");
 
 const PORT = process.env.PORT || 4000;
 
+app.set('trust proxy', 1);
 const db = new Database(process.env.MONGODB_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
