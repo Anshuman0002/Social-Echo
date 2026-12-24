@@ -6,13 +6,13 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import Post from "../post/Post";
 import CommonLoading from "../loader/CommonLoading";
-import Home from "../../assets/home.jpg";
+import { Link } from "react-router-dom";
 
 const MemoizedPost = memo(Post);
 
 const LoadMoreButton = ({ onClick, isLoading }) => (
   <button
-    className="bg-primary hover:bg-blue-700 text-sm text-white font-semibold rounded-md w-full p-2 my-3"
+    className="my-3 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white p-2 text-sm font-semibold text-[#135ca6] hover:bg-slate-50 disabled:cursor-wait"
     onClick={onClick}
     disabled={isLoading}
   >
@@ -52,33 +52,34 @@ const MainSection = ({ userData }) => {
     return posts.map((post) => <MemoizedPost key={post._id} post={post} />);
   }, [posts]);
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <CommonLoading />
-      </div>
-    );
-  }
   return (
-    <>
-      <div>{memoizedPosts}</div>
-
-      {posts.length > 0 && posts.length < totalPosts && (
-        <LoadMoreButton
-          onClick={handleLoadMore}
-          isLoading={isLoadMoreLoading}
-        />
-      )}
-
-      {posts.length === 0 && (
-        <div className="text-center text-gray-700 flex justify-center items-center flex-col">
-          <p className="py-5 font-semibold">
-            No posts to show. Join a community and post something.
-          </p>
-          <img loading="lazy" src={Home} alt="no post" />
+    <section aria-labelledby="home-feed-title" aria-busy={isLoading || isLoadMoreLoading}>
+      <header className="mb-4 border-b border-slate-200 px-1 pb-3">
+        <h1 id="home-feed-title" className="text-2xl font-semibold tracking-tight">Home feed</h1>
+      </header>
+      {isLoading ? (
+        <div className="grid min-h-[16rem] place-items-center" role="status">
+          <span className="sr-only">Loading posts</span>
+          <CommonLoading />
         </div>
+      ) : (
+        <>
+          <div>{memoizedPosts}</div>
+          {posts.length > 0 && posts.length < totalPosts && (
+            <LoadMoreButton onClick={handleLoadMore} isLoading={isLoadMoreLoading} />
+          )}
+          {posts.length === 0 && (
+            <div className="rounded-lg border border-slate-200 bg-white px-5 py-10 text-center">
+              <h2 className="text-lg font-semibold">No posts yet</h2>
+              <p className="mt-2 text-sm text-slate-600">Join a community to find conversations and share your own posts.</p>
+              <Link to="/communities" className="mt-5 inline-flex min-h-[44px] items-center rounded-lg bg-[#135ca6] px-4 text-sm font-semibold text-white hover:bg-[#104d8b]">
+                Browse communities
+              </Link>
+            </div>
+          )}
+        </>
       )}
-    </>
+    </section>
   );
 };
 

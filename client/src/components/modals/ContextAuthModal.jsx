@@ -1,3 +1,5 @@
+import { Dialog } from "@headlessui/react";
+
 const ContextAuthModal = ({
   isModalOpen,
   setIsModalOpen,
@@ -9,13 +11,18 @@ const ContextAuthModal = ({
   };
 
   return (
-    <>
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex justify-center items-center z-50">
-          <div className="bg-white p-8 rounded-md max-w-lg w-full">
-            <h2 className="text-xl font-bold mb-4 text-gray-800">
+    <Dialog
+      open={isModalOpen}
+      onClose={handleCloseModal}
+      className="relative z-50"
+    >
+      <div className="fixed inset-0 bg-slate-900/60" aria-hidden="true" />
+      <div className="fixed inset-0 overflow-y-auto">
+        <div className="flex min-h-full items-center justify-center p-4">
+          <Dialog.Panel className="w-full max-w-lg rounded-xl bg-white p-5 sm:p-8">
+            <Dialog.Title className="mb-4 text-xl font-semibold text-slate-900">
               Context-Based Authentication
-            </h2>
+            </Dialog.Title>
             {isModerator ? (
               <p className="mb-6 text-gray-600">
                 This feature is not available for moderators.
@@ -34,34 +41,33 @@ const ContextAuthModal = ({
                 account?
               </p>
             )}
-            <div className="flex justify-end">
+            <div className="flex flex-wrap justify-end gap-2">
               <button
+                type="button"
                 onClick={() => {
                   setIsConsentGiven(false);
                   handleCloseModal();
                 }}
-                className="text-gray-500 mr-4 hover:text-gray-900 focus:outline-none hover:underline"
+                className="min-h-[44px] rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
               >
                 {isModerator ? "Close" : "No, thanks"}
               </button>
               <button
+                type="button"
                 onClick={() => {
                   setIsConsentGiven(true);
                   handleCloseModal();
                 }}
-                className={`${
-                  isModerator
-                    ? "hidden"
-                    : "bg-primary hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-opacity-50"
-                } text-white px-4 py-2 rounded-md`}
+                hidden={isModerator}
+                className="min-h-[44px] rounded-lg bg-[#135ca6] px-4 text-sm font-semibold text-white hover:bg-[#104d8b]"
               >
                 Yes, enable
               </button>
             </div>
-          </div>
+          </Dialog.Panel>
         </div>
-      )}
-    </>
+      </div>
+    </Dialog>
   );
 };
 

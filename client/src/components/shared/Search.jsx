@@ -1,15 +1,15 @@
 import { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import axios from "axios";
 import debounce from "lodash/debounce";
 import JoinModal from "../modals/JoinModal";
 import { MoonLoader } from "react-spinners";
 import { MdClear } from "react-icons/md";
+import { HiOutlineSearch } from "react-icons/hi";
 
 const BASE_URL = process.env.REACT_APP_API_URL;
 
 const Search = () => {
-  const navigate = useNavigate();
   const [inputValue, setInputValue] = useState("");
   const [posts, setPosts] = useState([]);
   const [users, setUsers] = useState([]);
@@ -57,6 +57,7 @@ const Search = () => {
     setInputValue(value);
 
     if (value === "") {
+      debouncedHandleSearch.cancel();
       setInitialValue();
       return;
     }
@@ -65,15 +66,14 @@ const Search = () => {
   };
 
   const clearValues = () => {
+    debouncedHandleSearch.cancel();
     setInitialValue();
     setInputValue("");
   };
 
   useEffect(() => {
-    return () => {
-      setInitialValue();
-    };
-  }, []);
+    return () => debouncedHandleSearch.cancel();
+  }, [debouncedHandleSearch]);
 
   const [joinModalVisibility, setJoinModalVisibility] = useState(false);
   const toggleModal = () => {
@@ -81,20 +81,31 @@ const Search = () => {
   };
 
   return (
-    <div>
+    <div
+      className="relative w-full min-w-0 max-w-xl"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && inputValue && !joinModalVisibility) {
+          clearValues();
+          event.currentTarget.querySelector("input")?.focus();
+        }
+      }}
+    >
       <div className="relative">
+        <HiOutlineSearch aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-slate-500" />
         <input
           type="text"
           id="search"
           value={inputValue}
           onChange={handleInputChange}
-          placeholder="Search for people, posts or communities"
-          className="h-10 py-1 bg-white border w-full md:w-[660px] rounded-full text-sm shadow-sm focus:outline-none focus:shadow-outline-blue focus:border-blue-500 transition duration-300 pl-3 pr-10"
-          aria-label="Search"
+          placeholder="Search SocialEcho"
+          className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 py-1 pl-10 pr-10 text-sm placeholder:text-slate-600 focus:border-blue-600"
+          aria-label="Search people, posts or communities"
           autoComplete="off"
         />
         {inputValue !== "" && (
           <button
+            type="button"
+            aria-label="Clear search"
             className="absolute top-0 right-0 h-full w-10 flex items-center justify-center text-gray-400 hover:text-gray-600"
             onClick={clearValues}
           >
@@ -105,8 +116,7 @@ const Search = () => {
 
       {inputValue !== "" && (
         <div
-          onBlur={() => !community && clearValues()}
-          className="absolute start-0 md:start-auto w-screen top-12 md:w-[660px] bg-white border rounded-md shadow-md"
+          className="absolute inset-x-0 top-full z-30 mt-2 max-h-[65vh] overflow-auto rounded-lg border border-slate-200 bg-white shadow-md"
         >
           {loading && (
             <div className="flex items-center justify-center py-2 px-2">
@@ -118,11 +128,9 @@ const Search = () => {
             <ul className="z-30">
               {posts.map((post) => (
                 <li key={post._id} className="border-b py-2 px-4">
-                  <div
-                    onClick={() => {
-                      navigate(`/post/${post._id}`);
-                      clearValues();
-                    }}
+                  <Link
+                    to={`/post/${post._id}`}
+                    onClick={clearValues}
                     className="block text-sm text-gray-700 hover:text-blue-500 cursor-pointer"
                   >
                     <div className="flex items-center">
@@ -146,7 +154,7 @@ const Search = () => {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -155,11 +163,9 @@ const Search = () => {
             <ul className="z-30">
               {users.map((user) => (
                 <li key={user._id} className="border-b py-2 px-4">
-                  <div
-                    onClick={() => {
-                      navigate(`/user/${user._id}`);
-                      clearValues();
-                    }}
+                  <Link
+                    to={`/user/${user._id}`}
+                    onClick={clearValues}
                     className="block text-sm text-gray-700 hover:text-indigo-500 cursor-pointer"
                   >
                     <div className="flex items-center">
@@ -179,7 +185,7 @@ const Search = () => {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -227,12 +233,10 @@ const Search = () => {
           )}
 
           {joinedCommunity && (
-            <div
+            <Link
               key={joinedCommunity._id}
-              onClick={() => {
-                navigate(`/community/${joinedCommunity.name}`);
-                clearValues();
-              }}
+              to={`/community/${joinedCommunity.name}`}
+              onClick={clearValues}
               className="block text-sm text-gray-700 hover:text-indigo-500 border-b py-2 px-4 cursor-pointer"
             >
               <div className="flex items-center">
@@ -252,7 +256,7 @@ const Search = () => {
                   </p>
                 </div>
               </div>
-            </div>
+            </Link>
           )}
         </div>
       )}

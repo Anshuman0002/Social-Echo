@@ -55,7 +55,7 @@ const PrivateRoute = ({ userData }) => {
         showLeftbar={showLeftbar}
       />
 
-      <div className="md:mx-auto md:grid md:w-10/12 md:grid-cols-4 md:gap-6">
+      <div className="mx-auto max-w-screen-xl px-2 md:grid md:grid-cols-4 md:gap-4 md:px-6 lg:gap-6">
         <Leftbar showLeftbar={showLeftbar} />
 
         <Outlet />

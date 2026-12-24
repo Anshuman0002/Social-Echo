@@ -42,81 +42,107 @@ const Navbar = ({ userData, toggleLeftbar, showLeftbar }) => {
   }, []);
 
   return (
-    <nav className="sticky top-0 z-20 mb-5 flex justify-center gap-10 border bg-white p-2 md:items-center md:justify-between md:px-36">
-      <Link to="/" className="hidden md:inline-block">
-        <img className="w-36" src={Logo} alt="" />
-      </Link>
+    <nav
+      aria-label="Main navigation"
+      className="sticky top-0 z-20 mb-5 border-b border-slate-200 bg-white"
+    >
+      <div className="mx-auto flex max-w-screen-xl items-center justify-between gap-2 px-3 py-2 sm:gap-6 sm:px-6">
+        <Link to="/" className="hidden shrink-0 md:inline-block">
+          <img className="w-32" src={Logo} alt="SocialEcho home" />
+        </Link>
 
-      <button className="inline-block md:hidden" onClick={toggleLeftbar}>
-        {showLeftbar ? <RxCross1 /> : <AiOutlineBars />}
-      </button>
-
-      <Search />
-
-      <div className="relative flex justify-end md:w-36">
         <button
           type="button"
-          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
-          onClick={handleProfileClick}
+          aria-expanded={showLeftbar}
+          aria-label={showLeftbar ? "Close navigation" : "Open navigation"}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-xl hover:bg-slate-100 md:hidden"
+          onClick={toggleLeftbar}
         >
-          <img
-            src={userData.avatar}
-            alt="profile"
-            className="h-8 w-8 rounded-full object-cover"
-          />
+          {showLeftbar ? (
+            <RxCross1 aria-hidden="true" />
+          ) : (
+            <AiOutlineBars aria-hidden="true" />
+          )}
         </button>
-        <Transition
-          show={showDropdown}
-          enter="transition ease-out duration-100 transform"
-          enterFrom="opacity-0 scale-95"
-          enterTo="opacity-100 scale-100"
-          leave="transition ease-in duration-75 transform"
-          leaveFrom="opacity-100 scale-100"
-          leaveTo="opacity-0 scale-95"
+
+        <Search />
+
+        <div
+          className="relative flex shrink-0 justify-end md:w-32"
+          ref={dropdownRef}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && showDropdown) {
+              setShowDropdown(false);
+              dropdownRef.current.querySelector("button")?.focus();
+            }
+          }}
         >
-          {() => (
-            <div
-              ref={dropdownRef}
-              className="absolute right-0 top-10 mt-2 w-72 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
-              role="menu"
-              aria-orientation="vertical"
-              aria-labelledby="user-menu"
-            >
-              <div className="py-1" role="none">
-                <div className="flex flex-col items-center">
-                  <img
-                    src={userData.avatar}
-                    alt="profile"
-                    className="mb-2 h-16 w-16 rounded-full object-cover"
-                  />
-                  <div className="text-sm font-semibold text-gray-700 hover:underline">
-                    <Link to={`/profile`}>{userData.name}</Link>
+          <button
+            type="button"
+            aria-label="Account options"
+            aria-expanded={showDropdown}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-100"
+            onClick={handleProfileClick}
+          >
+            <img
+              src={userData.avatar}
+              alt="profile"
+              className="h-8 w-8 rounded-full object-cover"
+            />
+          </button>
+          <Transition
+            show={showDropdown}
+            enter="transition ease-out duration-100 transform"
+            enterFrom="opacity-0 scale-95"
+            enterTo="opacity-100 scale-100"
+            leave="transition ease-in duration-75 transform"
+            leaveFrom="opacity-100 scale-100"
+            leaveTo="opacity-0 scale-95"
+          >
+            {() => (
+              <div className="absolute right-0 top-11 mt-2 w-64 origin-top-right rounded-lg border border-slate-200 bg-white shadow-md">
+                <div className="py-2">
+                  <div className="flex flex-col items-center">
+                    <img
+                      src={userData.avatar}
+                      alt="profile"
+                      className="mb-2 h-16 w-16 rounded-full object-cover"
+                    />
+                    <div className="text-sm font-semibold text-gray-700 hover:underline">
+                      <Link
+                        to="/profile"
+                        onClick={() => setShowDropdown(false)}
+                      >
+                        {userData.name}
+                      </Link>
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      {userData.email}
+                    </div>
                   </div>
-                  <div className="text-sm text-gray-500">{userData.email}</div>
-                </div>
-                <hr className="my-2" />
-                <div className="flex justify-center">
-                  <button
-                    type="button"
-                    className="block w-full px-4 py-2  text-left text-sm text-red-400 hover:cursor-pointer hover:text-red-600"
-                    role="menuitem"
-                    onClick={logout}
-                    disabled={loggingOut}
-                  >
-                    {loggingOut ? (
-                      <div className="text-center">Logging out...</div>
-                    ) : (
-                      <div className="flex items-center justify-center">
-                        <span>Logout</span>
-                        <IoLogOutOutline className="ml-2" />
-                      </div>
-                    )}
-                  </button>
+                  <hr className="my-2" />
+                  <div className="flex justify-center">
+                    <button
+                      type="button"
+                      className="block w-full px-4 py-2  text-left text-sm text-red-400 hover:cursor-pointer hover:text-red-600"
+                      onClick={logout}
+                      disabled={loggingOut}
+                    >
+                      {loggingOut ? (
+                        <div className="text-center">Logging out...</div>
+                      ) : (
+                        <div className="flex items-center justify-center">
+                          <span>Logout</span>
+                          <IoLogOutOutline className="ml-2" />
+                        </div>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
-        </Transition>
+            )}
+          </Transition>
+        </div>
       </div>
     </nav>
   );
