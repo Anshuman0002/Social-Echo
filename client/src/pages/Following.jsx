@@ -1,53 +1,37 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { HiOutlineUserGroup } from "react-icons/hi2";
 import { getFollowingUsersAction } from "../redux/actions/userActions";
 import PublicProfileCard from "../components/profile/PublicProfileCard";
 import CommonLoading from "../components/loader/CommonLoading";
-import noFollow from "../assets/nofollow.jpg";
+import PageHeading from "../components/shared/PageHeading";
+import EmptyState from "../components/shared/EmptyState";
 
 const Following = () => {
   const dispatch = useDispatch();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const followingUsers = useSelector((state) => state.user?.followingUsers);
 
   useEffect(() => {
-    const fetchFollowingUsers = async () => {
-      setLoading(true);
-      await dispatch(getFollowingUsersAction());
-      setLoading(false);
-    };
-
-    fetchFollowingUsers();
+    dispatch(getFollowingUsersAction()).finally(() => setLoading(false));
   }, [dispatch]);
 
   return (
-    <div className="main-section bg-white border">
+    <section className="main-section" aria-busy={loading}>
+      <PageHeading title="Following" description="People you follow on SocialEcho." />
       {loading ? (
-        <div className="flex items-center justify-center h-screen">
+        <div className="grid min-h-[14rem] place-items-center" role="status">
+          <span className="sr-only">Loading people you follow</span>
           <CommonLoading />
         </div>
-      ) : (
-        <div>
-          <h2 className="font-semibold text-gray-700 mb-4 text-center border-b py-3">
-            People you're following
-          </h2>
-          {followingUsers?.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-center px-3 py-3">
-              {followingUsers.map((user) => (
-                <PublicProfileCard key={user._id} user={user} />
-              ))}
-            </div>
-          ) : (
-           <div className="text-center flex justify-center items-center flex-col">
-            <p className="text-gray-500 py-5">
-             You are not following anyone yet.
-            </p>
-              <img src={noFollow} alt="no post" className="max-w-md" />
-            </div>
-          )}
+      ) : followingUsers?.length ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {followingUsers.map((user) => <PublicProfileCard key={user._id} user={user} />)}
         </div>
+      ) : (
+        <EmptyState icon={HiOutlineUserGroup} title="You aren?t following anyone yet" description="Open a person?s profile from a post or search and select Follow." actionLabel="Go to home feed" actionTo="/home" />
       )}
-    </div>
+    </section>
   );
 };
 

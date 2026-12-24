@@ -70,6 +70,7 @@ const SignUpNew = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    dispatch(clearMessage());
     setLoading(true);
     setLoadingText("Signing up...");
     const formData = new FormData();
@@ -82,14 +83,16 @@ const SignUpNew = () => {
 
     const timeout = setTimeout(() => {
       setLoadingText(
-        "This is taking longer than usual. Please wait while backend services are getting started."
+        "Still trying to create your account…"
       );
     }, 5000);
 
-    await dispatch(signUpAction(formData, navigate, isConsentGiven, email));
-    setLoading(false);
-    setIsConsentGiven(false);
-    clearTimeout(timeout);
+    try {
+      await dispatch(signUpAction(formData, navigate, isConsentGiven, email));
+    } finally {
+      clearTimeout(timeout);
+      setLoading(false);
+    }
   };
 
   const handleClearError = () => {

@@ -1,14 +1,15 @@
-const { check, validationResult } = require("express-validator");
+const { body, check, validationResult } = require("express-validator");
 const User = require("../../models/user.model");
 const path = require("path");
 const fs = require("fs");
 
 const addUserValidator = [
   check("name")
+    .trim()
     .isLength({ min: 1 })
     .withMessage("Name is required")
     .isAlpha("en-US", { ignore: " -" })
-    .withMessage("Name must not contain anything other than alphabet")
+    .withMessage("Name can contain only letters, spaces, and hyphens")
     .custom((value, { req }) => {
       switch (true) {
         case value.length === 1:
@@ -18,38 +19,23 @@ const addUserValidator = [
         default:
           return true;
       }
-    })
-    .trim(),
-  check("email")
-    .isEmail()
-    .withMessage("Invalid email address")
-    .trim()
-    .custom(async (value) => {
-      try {
-        const user = await User.findOne({ email: value });
-        if (user) {
-          throw new Error(
-            "There is already an account associated with this email address"
-          );
-        }
-      } catch (err) {
-        throw err;
-      }
     }),
+  check("email").trim().isEmail().withMessage("Invalid email address"),
   check(
     "password",
     "Please enter a password with 6 or more characters"
   ).isLength({ min: 6 }),
-  check("role").default("general"),
+  body("isConsentGiven")
+    .isIn(["true", "false"])
+    .withMessage("Invalid consent choice"),
 ];
 
-const addUserValidatorHandler = (req, res, next) => {
-  const errors = validationResult(req);
-  const mappedErrors = errors.mapped();
+const addUserValidatorHandler = async (req, res, next) => {
+  const errors = Object.values(validationResult(req).mapped()).map(
+    (error) => error.msg
+  );
 
-  if (Object.keys(mappedErrors).length === 0) {
-    next();
-  } else {
+  const reject = (status, messages) => {
     if (req.files && req.files.length > 0) {
       const { filename } = req.files[0];
       const filePath = path.join(
@@ -57,16 +43,31 @@ const addUserValidatorHandler = (req, res, next) => {
         `../../assets/userAvatars/${filename}`
       );
       fs.unlink(filePath, (err) => {
-        if (err) {
-          console.error(err);
-        }
-        console.log(`${filePath} was deleted`);
+        if (err) console.error(err);
       });
     }
-    res
-      .status(400)
-      .json({ errors: Object.values(mappedErrors).map((error) => error.msg) });
+    return res.status(status).json({ errors: messages });
+  };
+
+  if (errors.length > 0) {
+    return reject(400, errors);
   }
+
+  try {
+    const user = await User.findOne({ email: req.body.email });
+    if (user) {
+      return reject(400, [
+        "There is already an account associated with this email address",
+      ]);
+    }
+  } catch (err) {
+    console.error("Sign-up email lookup failed:", err.name);
+    return reject(503, [
+      "Sign-up is temporarily unavailable. Please try again shortly.",
+    ]);
+  }
+
+  next();
 };
 
 module.exports = {

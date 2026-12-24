@@ -53,12 +53,14 @@ const Like = ({ post }) => {
   return (
     <button
       onClick={toggleLike}
-      className="flex items-center cursor-pointer gap-1 text-lg"
+      className="post-action"
+      aria-pressed={likeState.liked}
+      aria-label={`Like post (${likeState.localLikes})`}
     >
       {likeState.liked ? (
-        <HiHandThumbUp className="text-2xl" />
+        <HiHandThumbUp aria-hidden="true" />
       ) : (
-        <HiOutlineHandThumbUp className="text-2xl" />
+        <HiOutlineHandThumbUp aria-hidden="true" />
       )}{" "}
       {likeState.localLikes}
     </button>

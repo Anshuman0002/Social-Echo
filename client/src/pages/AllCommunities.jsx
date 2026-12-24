@@ -1,34 +1,42 @@
-import { useEffect } from "react";
-import { getNotJoinedCommunitiesAction } from "../redux/actions/communityActions";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import { HiOutlineUserGroup } from "react-icons/hi2";
+import { getNotJoinedCommunitiesAction } from "../redux/actions/communityActions";
 import CommonLoading from "../components/loader/CommonLoading";
 import CommunityCard from "../components/community/CommunityCard";
+import PageHeading from "../components/shared/PageHeading";
+import EmptyState from "../components/shared/EmptyState";
 
 const AllCommunities = () => {
   const dispatch = useDispatch();
-
-  const notJoinedCommunities = useSelector(
-    (state) => state.community?.notJoinedCommunities
-  );
+  const [loading, setLoading] = useState(true);
+  const communities = useSelector((state) => state.community?.notJoinedCommunities);
 
   useEffect(() => {
-    dispatch(getNotJoinedCommunitiesAction());
+    dispatch(getNotJoinedCommunitiesAction()).finally(() => setLoading(false));
   }, [dispatch]);
 
-  if (!notJoinedCommunities) {
-    return (
-      <div className="main-section flex items-center justify-center">
-        <CommonLoading />
-      </div>
-    );
-  }
-
   return (
-    <div className="main-section grid grid-cols-1 items-center gap-5 bg-white px-4 py-4 md:grid-cols-2 border">
-      {notJoinedCommunities?.map((community) => (
-        <CommunityCard key={community._id} community={community} />
-      ))}
-    </div>
+    <section className="main-section" aria-busy={loading}>
+      <PageHeading
+        title="Explore communities"
+        description="Find a community around a topic you care about."
+        action={<Link className="workspace-secondary" to="/my-communities">My communities</Link>}
+      />
+      {loading ? (
+        <div className="grid min-h-[14rem] place-items-center" role="status">
+          <span className="sr-only">Loading communities</span>
+          <CommonLoading />
+        </div>
+      ) : communities?.length ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {communities.map((community) => <CommunityCard key={community._id} community={community} />)}
+        </div>
+      ) : (
+        <EmptyState icon={HiOutlineUserGroup} title="No communities to join" description="Check your communities to revisit discussions you?ve already joined." actionLabel="My communities" actionTo="/my-communities" />
+      )}
+    </section>
   );
 };
 

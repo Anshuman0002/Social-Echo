@@ -51,8 +51,8 @@ const Rightbar = () => {
   return (
     <div className="bg-white rounded-md ">
       <div className="flex flex-col ">
-        <h2 className="text-lg font-bold">{name}</h2>
-        <div className="flex items-center gap-2 text-primary mb-4">
+        <h2 className="break-words text-lg font-semibold">{name}</h2>
+        <div className="flex items-center gap-2 text-sm text-slate-600 mb-4">
           <HiUserGroup />
           <span className="mr-2">
             {members?.length || 0}{" "}
@@ -78,24 +78,26 @@ const Rightbar = () => {
         />
       )}
 
-      <h3>{description}</h3>
+      <p className="break-words text-sm leading-6 text-slate-700">
+        {description}
+      </p>
 
       <div className="my-4">
         {isModeratorOfThisCommunity && (
           <Link
             to={`/community/${communityName}/moderator`}
-            className="px-4 bg-primary text-white shadow-md shadow-gray-50 text-sm py-1 rounded-md flex justify-center items-center w-full my-2 hover:bg-primary-600"
+            className="workspace-primary w-full"
           >
-            Moderation Panel
+            Moderation panel
           </Link>
         )}
 
         {isModeratorUpdated && !isModeratorOfThisCommunity && (
           <button
             onClick={toggleLeaveModal}
-            className="px-4 shadow-md shadow-red-50 text-sm py-1 border border-red-400 hover:text-white hover:bg-red-400 text-red-400 rounded-md flex justify-center items-center w-full my-2"
+            className="min-h-[44px] w-full rounded-lg border border-slate-200 text-sm font-semibold text-red-700 hover:bg-red-50"
           >
-            Leave Community
+            Leave community
           </button>
         )}
         {
@@ -108,8 +110,10 @@ const Rightbar = () => {
       </div>
       {rules && rules.length > 0 && (
         <div className="text-slate-900 mb-4">
-          <span className="font-bold">Community Guidelines:</span>
-          <ul className="flex flex-col gap-2 ">
+          <h3 className="mb-2 border-t border-slate-200 pt-4 font-semibold">
+            Community guidelines
+          </h3>
+          <ul className="flex flex-col gap-2 text-sm leading-6 text-slate-700 ">
             {rules.map((rule) => (
               <li key={rule._id} className="flex items-start gap-2 ">
                 <HiOutlineCheckBadge className="text-lg flex-shrink-0 mt-1" />

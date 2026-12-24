@@ -1,147 +1,128 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { PhotoProvider, PhotoView } from "react-photo-view";
-import {
-  HiOutlineChatBubbleOvalLeft,
-  HiOutlineArchiveBox,
-} from "react-icons/hi2";
+import { HiOutlineChatBubbleOvalLeft, HiOutlineTrash } from "react-icons/hi2";
 import DeleteModal from "../modals/DeleteModal";
 import Like from "./Like";
 import "react-photo-view/dist/react-photo-view.css";
-import Tooltip from "../shared/Tooltip";
 
-const Post = ({ post }) => {
-  const navigate = useNavigate();
+const Post = ({ post, showDelete = true }) => {
   const location = useLocation();
-  const userData = useSelector((state) => state.auth?.userData);
-
-  const { content, fileUrl, fileType, user, community, createdAt, comments } =
-    post;
-
+  const viewerId = useSelector((state) => state.auth?.userData?._id);
   const [showModal, setShowModal] = useState(false);
-  const toggleModal = (value) => {
-    setShowModal(value);
-  };
+  const {
+    _id,
+    content,
+    fileUrl,
+    fileType,
+    user,
+    community,
+    createdAt,
+    comments,
+  } = post;
+  const isAuthor = viewerId === user._id;
+  const postLink = { to: `/post/${_id}`, state: { from: location.pathname } };
+  const isImage =
+    fileType === "image" ||
+    (!fileType && /\.(png|jpe?g|gif|webp|svg)$/i.test(fileUrl));
 
   return (
-    <div className="border rounded bg-white p-4 m-2 hover:shadow-lg duration-300">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <img
-            className="rounded-full overflow-hidden w-12 h-12 object-cover"
-            src={user.avatar}
-            alt="user avatar"
-            loading="lazy"
-          />
-          <div className="flex flex-col">
-            {userData._id === user._id ? (
-              <Link to="/profile" className="font-semibold text-lg capitalize">
-                {user.name}
-              </Link>
-            ) : (
-              <Link
-                to={`/user/${user._id}`}
-                className="font-semibold text-lg capitalize"
-              >
-                {user.name}
-              </Link>
-            )}
+    <article className="workspace-panel p-4 pb-1 sm:px-5 sm:pt-5">
+      <header className="flex items-center gap-3">
+        <img
+          className="h-10 w-10 shrink-0 rounded-full object-cover"
+          src={user.avatar}
+          alt=""
+          loading="lazy"
+        />
+        <div className="min-w-0 flex-1">
+          <Link
+            to={isAuthor ? "/profile" : `/user/${user._id}`}
+            className="block w-fit max-w-full break-words font-semibold leading-5 hover:underline"
+          >
+            {user.name}
+          </Link>
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-sm text-slate-600">
             <Link
               to={`/community/${community.name}`}
-              className="text-sm text-gray-500"
+              className="min-w-0 break-words font-medium text-[#135ca6] hover:underline"
             >
               {community.name}
             </Link>
+            <span>{createdAt}</span>
           </div>
         </div>
-        <p className="text-sm text-gray-500">{createdAt}</p>
-      </div>
-      <div>
-        <p
-          onClick={() => {
-            navigate(`/post/${post._id}`, {
-              state: { from: location.pathname },
-            });
-          }}
-          className="my-2 cursor-pointer break-words"
+      </header>
+      {content && (
+        <Link
+          {...postLink}
+          className="mt-3 block whitespace-pre-wrap break-words leading-6"
         >
           {content}
-        </p>
-        <div className="mt-4">
-          {fileUrl && fileType === "image" ? (
-            <PhotoProvider
-              overlayRender={() => (
-                <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-10 text-white px-3 py-2">
-                  <p className="text-xs">{user.name}</p>
-                  <p className="text-xs">{community.name}</p>
-                  <p className="text-xs">{createdAt}</p>
-                </div>
-              )}
-            >
-              <PhotoView src={fileUrl}>
-                <div className="w-full aspect-w-1 aspect-h-1">
-                  <img
-                    src={fileUrl}
-                    alt={content}
-                    loading="lazy"
-                    className="cursor-pointer object-cover rounded-md"
-                  />
-                </div>
-              </PhotoView>
-            </PhotoProvider>
-          ) : (
-            fileUrl && (
-              <div className="w-full aspect-w-16 aspect-h-9">
-                <video
-                  className="block mx-auto rounded-md focus:outline-none"
-                  src={fileUrl}
-                  controls
-                />
+        </Link>
+      )}
+      {fileUrl &&
+        (isImage ? (
+          <PhotoProvider
+            overlayRender={() => (
+              <div className="absolute inset-x-0 bottom-0 bg-black/60 px-4 py-3 text-sm text-white">
+                {user.name} &middot; {community.name} &middot; {createdAt}
               </div>
-            )
-          )}
-        </div>
-      </div>
-      <div className="flex items-center justify-between mt-4">
-        <div className="flex items-center gap-4">
-          <Like post={post} />
-
-          <button
-            className="flex items-center text-lg gap-1"
-            onClick={() => {
-              navigate(`/post/${post._id}`, {
-                state: { from: location.pathname },
-              });
-            }}
+            )}
           >
-            <HiOutlineChatBubbleOvalLeft className="text-2xl" />
-            {comments.length}
-          </button>
-        </div>
-        <div className="flex items-center gap-2">
-          {userData?._id === post.user._id && (
-            <Tooltip text="Delete post">
+            <PhotoView src={fileUrl}>
               <button
-                onClick={() => toggleModal(true)}
-                className="text-red-500 text-2xl"
+                className="mt-3 block w-full cursor-zoom-in"
+                aria-label="Enlarge photo"
               >
-                <HiOutlineArchiveBox />
+                <img
+                  className="mx-auto max-h-[65vh] rounded-lg object-contain"
+                  src={fileUrl}
+                  alt={content || "Post photo"}
+                  loading="lazy"
+                />
               </button>
-            </Tooltip>
-          )}
-        </div>
-      </div>
-
+            </PhotoView>
+          </PhotoProvider>
+        ) : (
+          <video
+            className="mt-3 max-h-[65vh] w-full rounded-lg"
+            src={fileUrl}
+            controls
+            preload="metadata"
+          />
+        ))}
+      <footer className="mt-4 flex items-center gap-2 border-t border-slate-200 pt-1">
+        <Like post={post} />
+        <Link
+          {...postLink}
+          className="post-action"
+          aria-label={`View comments (${comments.length})`}
+        >
+          <HiOutlineChatBubbleOvalLeft aria-hidden="true" />
+          {comments.length}
+        </Link>
+        {showDelete && isAuthor && (
+          <button
+            className="post-action ml-auto hover:bg-red-50 hover:text-red-700"
+            aria-label="Delete post"
+            title="Delete post"
+            onClick={() => setShowModal(true)}
+          >
+            <HiOutlineTrash aria-hidden="true" />
+          </button>
+        )}
+      </footer>
       {showModal && (
         <DeleteModal
           showModal={showModal}
-          postId={post._id}
-          onClose={() => toggleModal(false)}
+          postId={_id}
+          onClose={() => setShowModal(false)}
           prevPath={location.pathname}
         />
       )}
-    </div>
+    </article>
   );
 };
 

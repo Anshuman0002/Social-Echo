@@ -44,8 +44,9 @@ const PrivateRoute = ({ userData }) => {
   const [showLeftbar, setShowLeftbar] = useState(false);
 
   const toggleLeftbar = () => {
-    setShowLeftbar(!showLeftbar);
+    setShowLeftbar((visible) => !visible);
   };
+  const closeLeftbar = () => setShowLeftbar(false);
 
   return isAuthenticated(userData, accessToken) ? (
     <div className="scroll-smooth">
@@ -55,8 +56,8 @@ const PrivateRoute = ({ userData }) => {
         showLeftbar={showLeftbar}
       />
 
-      <div className="mx-auto max-w-screen-xl px-2 md:grid md:grid-cols-4 md:gap-4 md:px-6 lg:gap-6">
-        <Leftbar showLeftbar={showLeftbar} />
+      <div className="workspace-grid">
+        <Leftbar showLeftbar={showLeftbar} closeLeftbar={closeLeftbar} />
 
         <Outlet />
 

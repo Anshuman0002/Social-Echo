@@ -34,7 +34,7 @@ const PublicPost = ({ publicUserId }) => {
           User has not posted anything yet. Check back later!
         </p>
       ) : (
-        <div className="">
+        <div className="space-y-4">
           {publicPosts?.map((post) => (
             <Post key={post._id} post={post} />
           ))}

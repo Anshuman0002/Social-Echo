@@ -53,6 +53,14 @@ app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
+app.get("/readyz", (req, res) => {
+  const connected = db.isConnected();
+  res.set("Cache-Control", "no-store");
+  res.status(connected ? 200 : 503).json({
+    status: connected ? "ready" : "unavailable",
+  });
+});
+
 app.get("/server-status", (req, res) => {
   res.status(200).json({ message: "Server is up and running!" });
 });
@@ -60,6 +68,15 @@ app.get("/server-status", (req, res) => {
 app.get("/search", decodeToken, search);
 
 app.use("/auth", contextAuthRoutes);
+app.post("/users/signup", (req, res, next) => {
+  if (db.isConnected()) {
+    return next();
+  }
+
+  res.status(503).json({
+    message: "Sign-up is temporarily unavailable. Please try again shortly.",
+  });
+});
 app.use("/users", userRoutes);
 app.use("/posts", postRoutes);
 app.use("/communities", communityRoutes);

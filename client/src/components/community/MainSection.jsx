@@ -75,51 +75,50 @@ const MainSection = () => {
 
   return (
     <div className="flex flex-col">
-      <ul className="flex">
-        <li
-          className={`${
-            activeTab === "All posts"
-              ? "border-blue-500 bg-primary rounded-md text-white"
-              : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-          } flex-1 cursor-pointer text-center py-2 px-1 border-b-2 font-medium`}
-          onClick={() => setActiveTab("All posts")}
-        >
-          All post
-        </li>
-        <li
-          className={`${
-            activeTab === "You're following"
-              ? "border-blue-500 bg-primary rounded-md text-white"
-              : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-          } flex-1 cursor-pointer text-center py-2 px-1 border-b-2 font-medium`}
-          onClick={() => setActiveTab("You're following")}
-        >
-          You're following
-        </li>
-      </ul>
+      <h1 className="break-words text-2xl font-semibold tracking-tight sm:text-3xl">
+        {communityData.name}
+      </h1>
+      <div
+        role="group"
+        aria-label="Filter posts"
+        className="mt-2 flex gap-5 border-b border-slate-200"
+      >
+        {["All posts", "You're following"].map((tab) => (
+          <button
+            key={tab}
+            aria-pressed={activeTab === tab}
+            onClick={() => setActiveTab(tab)}
+            className={`min-h-[44px] border-b-2 px-1 text-sm font-semibold ${
+              activeTab === tab
+                ? "border-[#135ca6] text-[#135ca6]"
+                : "border-transparent text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            {tab === "All posts" ? tab : "Following"}
+          </button>
+        ))}
+      </div>
       <div className="mt-4 flex flex-col gap-4">
         {activeTab === "All posts" && (
           <>
-            <div className="mb-4">
-              <PostForm
-                communityId={communityData._id}
-                communityName={communityData.name}
-              />
-            </div>
+            <PostForm
+              communityId={communityData._id}
+              communityName={communityData.name}
+            />
             {postError && (
               <div className="text-red-500 bg-red-100 border border-red-500 p-3 rounded-md text-center mx-auto">
                 {postError}
               </div>
             )}
 
-            <div>{memoizedCommunityPosts}</div>
+            <div className="space-y-4">{memoizedCommunityPosts}</div>
             {communityPosts.length < totalCommunityPosts && (
               <button
-                className="bg-primary hover:bg-blue-700 text-sm text-white font-semibold rounded-md w-full p-2 my-3"
+                className="workspace-secondary w-full"
                 onClick={handleLoadMore}
                 disabled={isLoadMoreLoading}
               >
-                {isLoadMoreLoading ? "Loading..." : "Load More Posts"}
+                {isLoadMoreLoading ? "Loading..." : "Load more posts"}
               </button>
             )}
           </>

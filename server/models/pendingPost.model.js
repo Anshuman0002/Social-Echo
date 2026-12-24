@@ -3,7 +3,6 @@ const Schema = mongoose.Schema;
 
 const fs = require("fs");
 const path = require("path");
-const { promisify } = require("util");
 
 const pendingPostSchema = new Schema(
   {
@@ -30,7 +29,7 @@ const pendingPostSchema = new Schema(
     },
     status: {
       type: String,
-      enum: ["pending"],
+      enum: ["pending", "publishing"],
       default: "pending",
     },
     confirmationToken: {
@@ -43,37 +42,20 @@ const pendingPostSchema = new Schema(
   }
 );
 
-pendingPostSchema.pre("remove", async function (next) {
-  try {
-    if (this.fileUrl) {
-      const filename = path.basename(this.fileUrl);
-      const deleteFilePromise = promisify(fs.unlink)(
+// Only the request that removed the draft may delete its attachment.
+pendingPostSchema.statics.discard = async function (filter) {
+  const draft = await this.findOneAndDelete({ ...filter, status: "pending" });
+  if (draft?.fileUrl) {
+    const filename = path.basename(draft.fileUrl);
+    try {
+      await fs.promises.unlink(
         path.join(__dirname, "../assets/userFiles", filename)
       );
-      await deleteFilePromise;
+    } catch (error) {
+      if (error.code !== "ENOENT") console.error(error);
     }
-    next();
-  } catch (error) {
-    next(error);
   }
-});
-
-pendingPostSchema.pre("deleteMany", async function (next) {
-  try {
-    const pendingPosts = await this.model.find(this.getFilter());
-    for (const post of pendingPosts) {
-      if (post.fileUrl) {
-        const filename = path.basename(post.fileUrl);
-        const deleteFilePromise = promisify(fs.unlink)(
-          path.join(__dirname, "../assets/userFiles", filename)
-        );
-        await deleteFilePromise;
-      }
-    }
-    next();
-  } catch (error) {
-    next(error);
-  }
-});
+  return draft;
+};
 
 module.exports = mongoose.model("PendingPost", pendingPostSchema);

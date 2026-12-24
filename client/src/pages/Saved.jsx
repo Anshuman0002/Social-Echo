@@ -1,41 +1,54 @@
-import { getSavedPostsAction } from "../redux/actions/postActions";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useEffect } from "react";
-import SavedPost from "../components/post/SavedPost";
-import NoSavedPost from "../assets/nopost.jpg";
+import { HiOutlineBookmark } from "react-icons/hi2";
+import { getSavedPostsAction } from "../redux/actions/postActions";
+import Post from "../components/post/Post";
+import { useNavigate } from "react-router-dom";
+import CommonLoading from "../components/loader/CommonLoading";
+import PageHeading from "../components/shared/PageHeading";
+import EmptyState from "../components/shared/EmptyState";
 
 const Saved = () => {
+  const navigate = useNavigate();
   const dispatch = useDispatch();
-
-  useEffect(() => {
-    dispatch(getSavedPostsAction());
-  }, [dispatch]);
-
+  const [loading, setLoading] = useState(true);
   const savedPosts = useSelector((state) => state.posts?.savedPosts);
 
-  return (
-    <div className="main-section bg-white border">
-      <div className="flex flex-col mb-3">
-        <h2 className="text-lg font-semibold text-gray-700 mb-4 text-center border-b py-3">
-          Your saved posts
-        </h2>
+  useEffect(() => {
+    dispatch(getSavedPostsAction()).finally(() => setLoading(false));
+  }, [dispatch]);
 
-        {savedPosts && savedPosts.length > 0 ? (
-          <div className="flex flex-col items-center px-5 py-5 ">
-            {savedPosts.reverse().map((post) => (
-              <SavedPost key={post._id} post={post} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center flex justify-center items-center flex-col">
-            <p className="text-gray-500 py-5">
-              You haven't saved any post yet.
-            </p>
-            <img loading="lazy" src={NoSavedPost} alt="no post" />
-          </div>
-        )}
-      </div>
-    </div>
+  return (
+    <section className="main-section" aria-busy={loading}>
+      <PageHeading
+        title="Saved posts"
+        action={
+          <button className="workspace-secondary" onClick={() => navigate(-1)}>
+            Back
+          </button>
+        }
+      />
+      {loading ? (
+        <div className="grid min-h-[14rem] place-items-center" role="status">
+          <span className="sr-only">Loading saved posts</span>
+          <CommonLoading />
+        </div>
+      ) : savedPosts?.length ? (
+        <div className="space-y-4">
+          {[...savedPosts].reverse().map((post) => (
+            <Post showDelete={false} key={post._id} post={post} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          icon={HiOutlineBookmark}
+          title="No saved posts"
+          description="Open a post and save it to find it here later."
+          actionLabel="Go to home feed"
+          actionTo="/home"
+        />
+      )}
+    </section>
   );
 };
 

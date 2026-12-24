@@ -54,6 +54,7 @@ const Navbar = ({ userData, toggleLeftbar, showLeftbar }) => {
         <button
           type="button"
           aria-expanded={showLeftbar}
+          aria-controls="workspace-navigation"
           aria-label={showLeftbar ? "Close navigation" : "Open navigation"}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-xl hover:bg-slate-100 md:hidden"
           onClick={toggleLeftbar}

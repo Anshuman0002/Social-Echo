@@ -98,7 +98,7 @@ const Search = () => {
           value={inputValue}
           onChange={handleInputChange}
           placeholder="Search SocialEcho"
-          className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 py-1 pl-10 pr-10 text-sm placeholder:text-slate-600 focus:border-blue-600"
+          className="box-border h-11 w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 py-1 pl-9 pr-11 text-base md:text-sm placeholder:text-slate-600 focus:border-blue-600"
           aria-label="Search people, posts or communities"
           autoComplete="off"
         />
@@ -106,7 +106,7 @@ const Search = () => {
           <button
             type="button"
             aria-label="Clear search"
-            className="absolute top-0 right-0 h-full w-10 flex items-center justify-center text-gray-400 hover:text-gray-600"
+            className="absolute top-0 right-0 h-full w-11 flex items-center justify-center text-gray-400 hover:text-gray-600"
             onClick={clearValues}
           >
             <MdClear />

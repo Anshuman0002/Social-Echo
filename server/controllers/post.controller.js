@@ -65,62 +65,76 @@ const createPost = async (req, res) => {
 
 const confirmPost = async (req, res) => {
   try {
-    const { confirmationToken } = req.params;
-    const userId = req.userId;
-    const pendingPost = await PendingPost.findOne({
-      confirmationToken: { $eq: confirmationToken },
-      status: "pending",
-      user: userId,
-    });
-    if (!pendingPost) {
-      return res.status(404).json({ message: "Post not found" });
+    // A retry can reclaim work interrupted by a server restart.
+    const stale = new Date(Date.now() - 5 * 60 * 1000);
+    const draft = await PendingPost.findOneAndUpdate(
+      {
+        confirmationToken: { $eq: req.params.confirmationToken },
+        user: req.userId,
+        $or: [
+          { status: "pending" },
+          { status: "publishing", updatedAt: { $lt: stale } },
+        ],
+      },
+      { $set: { status: "publishing" }, $inc: { __v: 1 } },
+      { new: true }
+    );
+    if (!draft) {
+      return res
+        .status(404)
+        .json({ message: "Post unavailable or already processed" });
     }
 
-    const { user, community, content, fileUrl, fileType } = pendingPost;
-    const newPost = new Post({
-      user,
-      community,
-      content,
-      fileUrl,
-      fileType,
-    });
+    const { _id, user, community, content, fileUrl, fileType } = draft;
+    const claim = { _id, __v: draft.__v, status: "publishing" };
+    try {
+      // Reuse the draft ID so retries cannot create a second post.
+      await Post.updateOne(
+        { _id },
+        {
+          $setOnInsert: {
+            user,
+            community,
+            content,
+            fileUrl,
+            fileType,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+        },
+        { upsert: true, timestamps: false, runValidators: true }
+      );
+    } catch (error) {
+      if (!(await Post.exists({ _id }))) {
+        await PendingPost.updateOne(claim, { $set: { status: "pending" } });
+        throw error;
+      }
+    }
 
-    await PendingPost.findOneAndDelete({
-      confirmationToken: { $eq: confirmationToken },
-    });
-    const savedPost = await newPost.save();
-    const postId = savedPost._id;
-
-    const post = await Post.findById(postId)
+    const post = await Post.findById(_id)
       .populate("user", "name avatar")
       .populate("community", "name")
       .lean();
 
     post.createdAt = dayjs(post.createdAt).fromNow();
-
+    await PendingPost.deleteOne(claim);
     res.json(post);
   } catch (error) {
-    res.status(500).json({
-      message: "Error publishing post",
-    });
+    res.status(500).json({ message: "Error publishing post" });
   }
 };
 
 const rejectPost = async (req, res) => {
   try {
-    const { confirmationToken } = req.params;
-    const userId = req.userId;
-    const pendingPost = await PendingPost.findOne({
-      confirmationToken: { $eq: confirmationToken },
-      status: "pending",
-      user: userId,
+    const pendingPost = await PendingPost.discard({
+      confirmationToken: { $eq: req.params.confirmationToken },
+      user: req.userId,
     });
 
     if (!pendingPost) {
       return res.status(404).json({ message: "Post not found" });
     }
 
-    await pendingPost.remove();
     res.status(201).json({ message: "Post rejected" });
   } catch (error) {
     res.status(500).json({
@@ -139,7 +153,15 @@ const clearPendingPosts = async (req, res) => {
     const date = new Date();
     date.setHours(date.getHours() - 1);
 
-    await PendingPost.deleteMany({ createdAt: { $lte: date } });
+    const expired = PendingPost.find({
+      status: "pending",
+      createdAt: { $lte: date },
+    })
+      .select("_id")
+      .cursor();
+    for await (const draft of expired) {
+      await PendingPost.discard({ _id: draft._id });
+    }
 
     res.status(200).json({ message: "Pending posts cleared" });
   } catch (error) {

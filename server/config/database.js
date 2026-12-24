@@ -6,6 +6,10 @@ class Database {
     this.options = options;
   }
 
+  isConnected() {
+    return mongoose.connection.readyState === 1;
+  }
+
   async connect() {
     try {
       await mongoose.connect(this.uri, this.options);

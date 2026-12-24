@@ -7,8 +7,6 @@ import {
 } from "../../redux/actions/userActions";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import JoinModal from "../modals/JoinModal";
-import { BsPersonPlusFill } from "react-icons/bs";
-import { IoIosPeople, IoMdPeople } from "react-icons/io";
 import placeholder from "../../assets/placeholder.png";
 
 const Rightbar = () => {
@@ -39,11 +37,7 @@ const Rightbar = () => {
     (state) => state.community?.notJoinedCommunities
   );
 
-  const [visibleCommunities, remainingCount] = useMemo(() => {
-    const visibleCommunities = notJoinedCommunities?.slice(0, 4) || [];
-    const remainingCount = Math.max((notJoinedCommunities?.length || 0) - 4, 0);
-    return [visibleCommunities, remainingCount];
-  }, [notJoinedCommunities]);
+  const visibleCommunities = useMemo(() => notJoinedCommunities?.slice(0, 4) || [], [notJoinedCommunities]);
 
   const [followLoading, setFollowLoadingState] = useState({});
 
@@ -76,62 +70,31 @@ const Rightbar = () => {
   const currentLocation = useLocation().pathname;
 
   return (
-    <div className="hidden rightbar overflow-auto">
+    <aside aria-label="Discover" className="hidden min-w-0 space-y-4 md:block">
       {currentLocation !== "/communities" && (
-        <div>
-          <div className="flex items-end justify-between mb-4">
-            <h5 className="font-semibold text-sm">Suggested Communities</h5>
-            {remainingCount > 0 && (
-              <Link
-                className="flex relative items-center text-sm font-medium text-primary mr-4"
-                to="/communities"
-              >
-                See all
-                <p className="absolute -top-2 -right-4 text-white text-xs bg-primary w-4 h-4 rounded-full flex justify-center items-center">
-                  {" "}
-                  {remainingCount}
-                </p>
-              </Link>
-            )}
+        <section className="workspace-panel px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
+            <h2 className="text-sm font-semibold">Suggested communities</h2>
+            <Link className="inline-flex min-h-[36px] items-center text-xs font-semibold text-[#135ca6] hover:underline" to="/communities">
+              View all
+            </Link>
           </div>
-
+          {!notJoinedCommunitiesFetched && <p className="py-3 text-sm text-slate-600" role="status">Loading communities?</p>}
           {notJoinedCommunitiesFetched && visibleCommunities.length === 0 && (
-            <div className="text-center italic text-gray-400">
-              No communities to join. Check back later
-            </div>
+            <p className="py-3 text-sm text-slate-600">No communities to join right now.</p>
           )}
-          <ul className="flex flex-col gap-3 ">
-            {visibleCommunities?.map((community) => (
-              <li
-                key={community._id}
-                className="flex items-center justify-between bg-white px-2 py-1 rounded-md"
-              >
-                <div className="flex items-center">
-                  <img
-                    src={community.banner || placeholder}
-                    className="h-8 w-8 rounded-full mr-4 object-cover"
-                    alt="community"
-                  />
-                  <div className="text-base font-medium flex flex-col">
-                    <p className="line-clamp-1"> {community.name}</p>
-
-                    <p className="text-xs text-gray-500 flex items-center gap-1">
-                      <IoMdPeople />
-                      {community.members.length}
-                    </p>
+          <ul className="divide-y divide-slate-100">
+            {visibleCommunities.map((community) => (
+              <li key={community._id} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2.5">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <img src={community.banner || placeholder} className="h-8 w-8 shrink-0 rounded-lg object-cover" alt="" loading="lazy" />
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-medium [overflow-wrap:anywhere]">{community.name}</p>
+                    <p className="text-xs text-slate-600">{community.members.length} {community.members.length === 1 ? "member" : "members"}</p>
                   </div>
                 </div>
-
-                <button
-                  onClick={() => toggleJoinModal(community._id, true)}
-                  className="text-primary border border-dashed border-blue-500
-                        hover:bg-primary 
-                         rounded-md py-1 px-2 text-sm font-semibold group transition duration-300"
-                >
-                  <p className="group-hover:text-white flex items-center gap-2">
-                    <IoIosPeople className="inline-block text-lg" />
-                    Join
-                  </p>
+                <button type="button" className="workspace-secondary px-2.5 text-xs" aria-label={`Join ${community.name}`} onClick={() => toggleJoinModal(community._id, true)}>
+                  Join
                 </button>
                 <JoinModal
                   show={joinModalVisibility[community._id] || false}
@@ -141,62 +104,39 @@ const Rightbar = () => {
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       )}
 
-      <hr className="my-3" />
-      <h5 className="mb-4 text-sm font-semibold">Popular Users to Follow</h5>
-
-      {publicUsersFetched && recommendedUsers?.length === 0 && (
-        <div className="text-center italic text-gray-400">
-          No users to follow. Check back later
-        </div>
-      )}
-      <ul className="flex flex-col gap-3">
-        {recommendedUsers?.length > 0 &&
-          recommendedUsers.map((user) => (
-            <li
-              key={user._id}
-              className="flex justify-between items-center gap-5 bg-white shadow-2xl shadow-[#f2f5fc]  border border-slate-100 px-2 py-1 rounded-lg"
-            >
-              <div className="flex justify-content-between items-center gap-1">
-                <img
-                  className="h-7 w-7 rounded-full flex-shrink-0 object-cover"
-                  src={user.avatar}
-                  alt={user.name}
-                />
-                <div>
-                  <Link
-                    to={`/user/${user._id}`}
-                    className="font-medium text-base line-clamp-1"
-                  >
-                    {user.name}
-                  </Link>
-                  <div className="text-xs text-slate-400">
-                    Followers: {user.followerCount}
-                  </div>
+      <section className="workspace-panel px-4 py-3">
+        <h2 className="pb-1 text-sm font-semibold">People to follow</h2>
+        {!publicUsersFetched && <p className="py-3 text-sm text-slate-600" role="status">Loading people?</p>}
+        {publicUsersFetched && !recommendedUsers?.length && (
+          <p className="py-3 text-sm text-slate-600">No suggestions right now.</p>
+        )}
+        <ul className="divide-y divide-slate-100">
+          {recommendedUsers?.map((user) => (
+            <li key={user._id} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2.5">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <img className="h-8 w-8 shrink-0 rounded-full object-cover" src={user.avatar || placeholder} alt="" loading="lazy" />
+                <div className="min-w-0">
+                  <Link to={`/user/${user._id}`} className="break-words text-sm font-medium hover:text-[#135ca6] hover:underline [overflow-wrap:anywhere]">{user.name}</Link>
+                  <p className="text-xs text-slate-600">{user.followerCount} {user.followerCount === 1 ? "follower" : "followers"}</p>
                 </div>
               </div>
               <button
+                type="button"
                 disabled={followLoading[user._id]}
                 onClick={() => followUserHandler(user._id)}
-                className="text-primary border border-dashed border-blue-500 hover:bg-primary rounded-md py-1 px-2 text-sm font-semibold group transition duration-300"
+                aria-label={`Follow ${user.name}`}
+                className="workspace-secondary px-2.5 text-xs"
               >
-                {followLoading[user._id] ? (
-                  <div className="group-hover:text-white flex items-center gap-2 justify-center">
-                    <span className="loader"></span>
-                  </div>
-                ) : (
-                  <p className="group-hover:text-white flex items-center gap-2">
-                    <BsPersonPlusFill className="inline-block" />
-                    Follow
-                  </p>
-                )}
+                {followLoading[user._id] ? "Following?" : "Follow"}
               </button>
             </li>
           ))}
-      </ul>
-    </div>
+        </ul>
+      </section>
+    </aside>
   );
 };
 

@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { getFollowingUsersPostsAction } from "../../redux/actions/postActions";
 import CommonLoading from "../loader/CommonLoading";
 import Post from "../post/Post";
-import NoPost from "../../assets/nopost.jpg";
+import EmptyState from "../shared/EmptyState";
 
 const MemoizedPost = memo(Post);
 
@@ -34,7 +34,7 @@ const FollowingUsersPosts = ({ communityData }) => {
   }, [followingUsersPosts]);
 
   return (
-    <div className="main-section">
+    <div className="min-w-0">
       {isLoading || !communityData ? (
         <div className="flex items-center justify-center">
           <CommonLoading />
@@ -42,15 +42,12 @@ const FollowingUsersPosts = ({ communityData }) => {
       ) : (
         <>
           {followingUsersPosts.length > 0 ? (
-            <div>{memoizedFollowingUsersPost}</div>
+            <div className="space-y-4">{memoizedFollowingUsersPost}</div>
           ) : (
-            <div className="text-center flex justify-center items-center flex-col">
-              <p className="py-5 text-gray-500">
-                None of your following users have posted anything yet. Check
-                back later!
-              </p>
-              <img loading="lazy" src={NoPost} alt="no post" />
-            </div>
+            <EmptyState
+              title="No posts yet"
+              description="Posts from people you follow in this community will appear here."
+            />
           )}
         </>
       )}

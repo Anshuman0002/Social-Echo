@@ -6,17 +6,18 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import Post from "../post/Post";
 import CommonLoading from "../loader/CommonLoading";
-import { Link } from "react-router-dom";
+import PageHeading from "../shared/PageHeading";
+import EmptyState from "../shared/EmptyState";
 
 const MemoizedPost = memo(Post);
 
 const LoadMoreButton = ({ onClick, isLoading }) => (
   <button
-    className="my-3 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white p-2 text-sm font-semibold text-[#135ca6] hover:bg-slate-50 disabled:cursor-wait"
+    className="workspace-secondary my-4 w-full"
     onClick={onClick}
     disabled={isLoading}
   >
-    {isLoading ? "Loading..." : "Load More Posts"}
+    {isLoading ? "Loading..." : "Load more posts"}
   </button>
 );
 
@@ -53,10 +54,8 @@ const MainSection = ({ userData }) => {
   }, [posts]);
 
   return (
-    <section aria-labelledby="home-feed-title" aria-busy={isLoading || isLoadMoreLoading}>
-      <header className="mb-4 border-b border-slate-200 px-1 pb-3">
-        <h1 id="home-feed-title" className="text-2xl font-semibold tracking-tight">Home feed</h1>
-      </header>
+    <section aria-label="Home feed" aria-busy={isLoading || isLoadMoreLoading}>
+      <PageHeading title="Home feed" />
       {isLoading ? (
         <div className="grid min-h-[16rem] place-items-center" role="status">
           <span className="sr-only">Loading posts</span>
@@ -64,18 +63,20 @@ const MainSection = ({ userData }) => {
         </div>
       ) : (
         <>
-          <div>{memoizedPosts}</div>
+          <div className="space-y-4">{memoizedPosts}</div>
           {posts.length > 0 && posts.length < totalPosts && (
-            <LoadMoreButton onClick={handleLoadMore} isLoading={isLoadMoreLoading} />
+            <LoadMoreButton
+              onClick={handleLoadMore}
+              isLoading={isLoadMoreLoading}
+            />
           )}
           {posts.length === 0 && (
-            <div className="rounded-lg border border-slate-200 bg-white px-5 py-10 text-center">
-              <h2 className="text-lg font-semibold">No posts yet</h2>
-              <p className="mt-2 text-sm text-slate-600">Join a community to find conversations and share your own posts.</p>
-              <Link to="/communities" className="mt-5 inline-flex min-h-[44px] items-center rounded-lg bg-[#135ca6] px-4 text-sm font-semibold text-white hover:bg-[#104d8b]">
-                Browse communities
-              </Link>
-            </div>
+            <EmptyState
+              title="No posts yet"
+              description="Join a community to find conversations and share your own posts."
+              actionLabel="Browse communities"
+              actionTo="/communities"
+            />
           )}
         </>
       )}

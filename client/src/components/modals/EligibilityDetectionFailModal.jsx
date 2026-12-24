@@ -13,17 +13,17 @@ const EligibilityDetectionFailModal = ({
   const dispatch = useDispatch();
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const handleDiscard = async () => {
-    setIsProcessing(true);
-    await dispatch(rejectPostAction(confirmationToken));
-    setIsProcessing(false);
-    closeEligibilityDetectionFailModal();
-  };
+  const [error, setError] = useState("");
 
-  const handleProcess = async () => {
+  const handleDecision = async (action) => {
     setIsProcessing(true);
-    await dispatch(confirmPostAction(confirmationToken));
+    setError("");
+    const message = await dispatch(action(confirmationToken));
     setIsProcessing(false);
+    if (message) {
+      setError(message);
+      return;
+    }
     closeEligibilityDetectionFailModal();
   };
 
@@ -45,10 +45,24 @@ const EligibilityDetectionFailModal = ({
             that don't align with guidelines, potentially resulting in a ban.
             Thank you for understanding.
           </p>
+          {error && (
+            <div role="alert" className="mb-4 text-red-700">
+              {error}{" "}
+              <button
+                className="underline"
+                onClick={() => {
+                  setError("");
+                  closeEligibilityDetectionFailModal();
+                }}
+              >
+                Close
+              </button>
+            </div>
+          )}
           <div className="flex justify-end">
             <button
               className="focus:shadow-outline mr-4 rounded bg-gray-300 px-4 py-2 text-sm text-gray-800 hover:bg-gray-400 focus:outline-none"
-              onClick={handleDiscard}
+              onClick={() => handleDecision(rejectPostAction)}
               disabled={isProcessing}
             >
               Discard
@@ -57,7 +71,7 @@ const EligibilityDetectionFailModal = ({
               className={`focus:shadow-outline rounded bg-blue-500 px-4 py-2 text-sm text-white hover:bg-blue-600 focus:outline-none ${
                 isProcessing ? "cursor-not-allowed opacity-50" : ""
               }`}
-              onClick={handleProcess}
+              onClick={() => handleDecision(confirmPostAction)}
               disabled={isProcessing}
             >
               {isProcessing ? "Posting..." : "Post Anyway"}

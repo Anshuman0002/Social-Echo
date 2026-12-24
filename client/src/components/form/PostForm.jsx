@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { HiOutlinePhoto, HiOutlineXMark } from "react-icons/hi2";
 import { useDispatch, useSelector } from "react-redux";
 import {
   createPostAction,
@@ -9,6 +10,7 @@ import TopicConflictModal from "../modals/TopicConflictModal";
 import EligibilityDetectionFailModal from "../modals/EligibilityDetectionFailModal";
 
 const PostForm = ({ communityId, communityName }) => {
+  const fileInput = useRef(null);
   const dispatch = useDispatch();
   const [showInappropriateContentModal, setShowInappropriateContentModal] =
     useState(false);
@@ -42,16 +44,15 @@ const PostForm = ({ communityId, communityName }) => {
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
-    if (
-      selectedFile &&
-      selectedFile.size <= 50 * 1024 * 1024 // 50MB
-    ) {
+    if (!selectedFile) return;
+    if (selectedFile.size <= 50 * 1024 * 1024) {
       setFormData({
         ...formData,
         file: selectedFile,
         error: "",
       });
     } else {
+      event.target.value = "";
       setFormData({
         ...formData,
         file: null,
@@ -71,19 +72,13 @@ const PostForm = ({ communityId, communityName }) => {
     const { content, file, loading } = formData;
     if (loading) return;
 
-    if (!content && !file) {
-      setFormData({
-        ...formData,
-        error: "Please enter a message or select a file.",
-      });
-      return;
-    }
+    if (content.trim().length < 10) return;
 
     const newPost = new FormData();
     newPost.append("content", content);
     newPost.append("communityId", communityId);
     newPost.append("communityName", communityName);
-    newPost.append("file", file);
+    if (file) newPost.append("file", file);
 
     setFormData({
       ...formData,
@@ -91,7 +86,11 @@ const PostForm = ({ communityId, communityName }) => {
     });
 
     try {
-      await dispatch(createPostAction(newPost));
+      const created = await dispatch(createPostAction(newPost));
+      if (!created) {
+        setFormData({ ...formData, loading: false });
+        return;
+      }
       setFormData({
         content: "",
         file: null,
@@ -108,6 +107,7 @@ const PostForm = ({ communityId, communityName }) => {
   };
 
   const handleRemoveFile = () => {
+    fileInput.current.value = "";
     setFormData({
       ...formData,
       file: null,
@@ -145,97 +145,79 @@ const PostForm = ({ communityId, communityName }) => {
         confirmationToken={confirmationToken}
       />
 
-      <form onSubmit={handleSubmit} className="border-b bg-white p-6">
-        <div className="mb-4">
-          <label
-            htmlFor="content"
-            className="mb-2 block font-bold text-gray-700"
-          >
-            Share something with your community:
-          </label>
-          <textarea
-            className="w-full resize-none rounded-md border p-2"
-            name="content"
-            id="content"
-            value={formData.content}
-            onChange={handleContentChange}
-            minLength={10}
-            maxLength={3000}
-            required
-          />
-        </div>
-
-        <div className="mb-4">
-          <label
-            htmlFor="file"
-            className="mx-auto mt-6 flex cursor-pointer items-center rounded-lg border-2 border-dashed bg-white px-3 py-3 text-center"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6 text-gray-300"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
-              />
-            </svg>
-            <h2 className="mx-3 text-gray-400">Photo / Video</h2>
-            <input
-              name="file"
-              type="file"
-              id="file"
-              accept="image/*, video/*"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-          </label>
-
-          {formData.file && (
-            <div className="mt-4 flex items-center justify-between">
-              <p className="text-gray-500">{formData.file.name}</p>
-              <button
-                type="button"
-                onClick={handleRemoveFile}
-                className="text-red-500 hover:text-red-700"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-6 w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </div>
-          )}
-
-          {formData.error && <p className="text-red-500">{formData.error}</p>}
-        </div>
-
-        <button
-          className={`rounded bg-primary px-4 py-1 text-sm text-white hover:bg-blue-700 ${
-            formData.loading ? "cursor-not-allowed opacity-50" : ""
-          }`}
-          type="submit"
-          disabled={formData.loading || (!formData.content && !formData.file)}
-          style={{
-            display: formData.content || formData.file ? "block" : "none",
-          }}
+      <form
+        onSubmit={handleSubmit}
+        className="workspace-panel p-4 sm:p-5"
+        aria-busy={formData.loading}
+      >
+        <label htmlFor="content" className="block text-base font-semibold">
+          Create a post
+        </label>
+        <textarea
+          className="mt-3 block min-h-[104px] w-full resize-y rounded-lg border border-[#c5d0db] p-3 text-base placeholder:text-slate-500"
+          placeholder="What would you like to share?"
+          name="content"
+          id="content"
+          aria-describedby="post-length"
+          value={formData.content}
+          onChange={handleContentChange}
+          minLength={10}
+          maxLength={3000}
+          disabled={formData.loading}
+          required
+        />
+        <p
+          id="post-length"
+          className="mt-1.5 flex flex-wrap justify-between gap-1 text-xs tabular-nums text-slate-600"
         >
-          {formData.loading ? "Processing..." : "Create post"}
-        </button>
+          <span>At least 10 characters</span>
+          <span>{formData.content.length} / 3000</span>
+        </p>
+        {formData.file && (
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-slate-50 pl-3 text-sm">
+            <span className="min-w-0 break-all">{formData.file.name}</span>
+            <button
+              type="button"
+              className="post-action shrink-0 hover:text-red-700"
+              aria-label="Remove attachment"
+              onClick={handleRemoveFile}
+              disabled={formData.loading}
+            >
+              <HiOutlineXMark />
+            </button>
+          </div>
+        )}
+        {formData.error && (
+          <p role="alert" className="mt-2 text-sm text-red-700">
+            {formData.error}
+          </p>
+        )}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <input
+            ref={fileInput}
+            name="file"
+            type="file"
+            accept="image/*,video/*"
+            onChange={handleFileChange}
+            hidden
+          />
+          <button
+            type="button"
+            className="workspace-secondary"
+            onClick={() => fileInput.current.click()}
+            disabled={formData.loading}
+          >
+            <HiOutlinePhoto className="h-5 w-5" aria-hidden="true" />
+            Photo or video
+          </button>
+          <button
+            className="workspace-primary disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600"
+            type="submit"
+            disabled={formData.loading || formData.content.trim().length < 10}
+          >
+            {formData.loading ? "Posting..." : "Post"}
+          </button>
+        </div>
       </form>
     </>
   );

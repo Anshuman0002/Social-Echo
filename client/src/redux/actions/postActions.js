@@ -21,6 +21,7 @@ export const createPostAction = (formData) => async (dispatch) => {
         types.CREATE_POST_FAIL_INAPPROPRIATE,
         null
       );
+      return false;
     } else if (confirmationToken) {
       dispatchCreatePostFail(
         dispatch,
@@ -33,11 +34,14 @@ export const createPostAction = (formData) => async (dispatch) => {
         types.CREATE_POST_FAIL_CATEGORY_MISMATCH,
         info
       );
+      return false;
     } else {
       dispatchCreatePostSuccess(dispatch, types.CREATE_POST_SUCCESS, data);
     }
+    return true;
   } catch (error) {
     dispatchCreatePostFail(dispatch, types.CREATE_POST_FAIL, error.message);
+    return false;
   }
 };
 
@@ -93,6 +97,7 @@ export const confirmPostAction = (confirmationToken) => async (dispatch) => {
         requiresAuth: true,
       },
     });
+    return error.message;
   }
 };
 
@@ -119,6 +124,7 @@ export const rejectPostAction = (confirmationToken) => async (dispatch) => {
         requiresAuth: true,
       },
     });
+    return error.message;
   }
 };
 

@@ -16,14 +16,18 @@ export const signIn = async (formData) => {
 export const signUp = async (formData) => {
   try {
     const res = await API.post("/users/signup", formData, {
+      timeout: 30000,
       headers: {
         "Content-Type": "multipart/form-data",
       },
     });
     return { error: null, data: res.data };
   } catch (error) {
+    const response = error.response?.data;
     return {
-      error: error.response.data.errors,
+      error: Array.isArray(response?.errors) && response.errors.length > 0
+        ? response.errors
+        : [response?.message || "Could not complete sign-up. Please try again."],
       data: null,
     };
   }
