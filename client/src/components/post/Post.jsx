@@ -1,3 +1,4 @@
+import Avatar from "../shared/Avatar";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { useLocation, Link } from "react-router-dom";
@@ -28,14 +29,9 @@ const Post = ({ post, showDelete = true }) => {
     (!fileType && /\.(png|jpe?g|gif|webp|svg)$/i.test(fileUrl));
 
   return (
-    <article className="workspace-panel p-4 pb-1 sm:px-5 sm:pt-5">
+    <article className="workspace-panel feed-post p-4 pb-1 sm:px-5 sm:pt-5">
       <header className="flex items-center gap-3">
-        <img
-          className="h-10 w-10 shrink-0 rounded-full object-cover"
-          src={user.avatar}
-          alt=""
-          loading="lazy"
-        />
+        <Avatar user={user} className="h-10 w-10 text-sm" />
         <div className="min-w-0 flex-1">
           <Link
             to={isAuthor ? "/profile" : `/user/${user._id}`}
@@ -50,14 +46,14 @@ const Post = ({ post, showDelete = true }) => {
             >
               {community.name}
             </Link>
-            <span>{createdAt}</span>
+            <span className="text-xs text-slate-500">{createdAt}</span>
           </div>
         </div>
       </header>
       {content && (
         <Link
           {...postLink}
-          className="mt-3 block whitespace-pre-wrap break-words leading-6"
+          className="mt-4 block whitespace-pre-wrap break-words leading-6"
         >
           {content}
         </Link>
@@ -93,7 +89,7 @@ const Post = ({ post, showDelete = true }) => {
             preload="metadata"
           />
         ))}
-      <footer className="mt-4 flex items-center gap-2 border-t border-slate-200 pt-1">
+      <footer className="mt-4 flex items-center gap-3 border-t border-slate-200 pt-1">
         <Like post={post} />
         <Link
           {...postLink}

@@ -49,7 +49,7 @@ const PrivateRoute = ({ userData }) => {
   const closeLeftbar = () => setShowLeftbar(false);
 
   return isAuthenticated(userData, accessToken) ? (
-    <div className="scroll-smooth">
+    <div className="workspace motion-safe:scroll-smooth">
       <Navbar
         userData={userData}
         toggleLeftbar={toggleLeftbar}

@@ -58,6 +58,8 @@ const Save = ({ postId }) => {
     <button
       onClick={saved ? handleUnsave : handleSave}
       className="flex items-center gap-1 mr-2 tooltip"
+      aria-label={saved ? "Remove from saved" : "Save post"}
+      aria-pressed={saved}
       disabled={isSaving}
     >
       {isSaving ? (

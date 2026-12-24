@@ -1,3 +1,4 @@
+import Avatar from "./Avatar";
 import { useRef, useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
@@ -85,11 +86,7 @@ const Navbar = ({ userData, toggleLeftbar, showLeftbar }) => {
             className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-100"
             onClick={handleProfileClick}
           >
-            <img
-              src={userData.avatar}
-              alt="profile"
-              className="h-8 w-8 rounded-full object-cover"
-            />
+            <Avatar user={userData} className="h-9 w-9 text-sm" />
           </button>
           <Transition
             show={showDropdown}
@@ -104,11 +101,7 @@ const Navbar = ({ userData, toggleLeftbar, showLeftbar }) => {
               <div className="absolute right-0 top-11 mt-2 w-64 origin-top-right rounded-lg border border-slate-200 bg-white shadow-md">
                 <div className="py-2">
                   <div className="flex flex-col items-center">
-                    <img
-                      src={userData.avatar}
-                      alt="profile"
-                      className="mb-2 h-16 w-16 rounded-full object-cover"
-                    />
+                    <Avatar user={userData} className="h-16 w-16 mb-2 text-xl" />
                     <div className="text-sm font-semibold text-gray-700 hover:underline">
                       <Link
                         to="/profile"

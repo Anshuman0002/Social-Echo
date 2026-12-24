@@ -58,7 +58,7 @@ const Like = ({ post }) => {
       aria-label={`Like post (${likeState.localLikes})`}
     >
       {likeState.liked ? (
-        <HiHandThumbUp aria-hidden="true" />
+        <HiHandThumbUp className="liked-icon" aria-hidden="true" />
       ) : (
         <HiOutlineHandThumbUp aria-hidden="true" />
       )}{" "}
