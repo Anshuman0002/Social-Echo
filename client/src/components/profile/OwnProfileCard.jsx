@@ -4,6 +4,7 @@ import { GrContactInfo } from "react-icons/gr";
 import { useState } from "react";
 import ProfileUpdateModal from "../modals/ProfileUpdateModal";
 import Tooltip from "../shared/Tooltip";
+import ContactLinks from "../shared/ContactLinks";
 
 const OwnProfileCard = ({ user }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -42,8 +43,9 @@ const OwnProfileCard = ({ user }) => {
             />
           </div>
 
-          <div>
+          <div className="w-full">
             <h2 className="mt-5 text-center text-lg font-bold">{user.name}</h2>
+            <ContactLinks contact={user} profile />
             {user.bio ? (
               <p className="flex items-center justify-center gap-2 text-gray-600">
                 <GrContactInfo className="text-gray-500" />

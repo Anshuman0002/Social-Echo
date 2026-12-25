@@ -24,21 +24,19 @@ export const getUserAction = (id) => async (dispatch) => {
 
 export const updateUserAction = (id, formData) => async (dispatch) => {
   try {
-    const { error, data } = await api.updateUser(id, formData);
+    const { error } = await api.updateUser(id, formData);
 
     if (error) {
       throw new Error(error);
     }
 
-    dispatch({
-      type: types.GET_USER_SUCCESS,
-      payload: data,
-    });
+    return null;
   } catch (error) {
     dispatch({
       type: types.GET_USER_FAIL,
       payload: error.message,
     });
+    return error.message;
   }
 };
 

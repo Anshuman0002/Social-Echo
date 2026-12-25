@@ -5,7 +5,7 @@ import { useLocation, useNavigate, Link } from "react-router-dom";
 import { getCommunityAction } from "../../redux/actions/communityActions";
 import Save from "./Save";
 import Like from "./Like";
-import PostContact from "./PostContact";
+import ContactLinks from "../shared/ContactLinks";
 import CommentForm from "../form/CommentForm";
 import { HiOutlineChatBubbleOvalLeft } from "react-icons/hi2";
 import DeleteModal from "../modals/DeleteModal";
@@ -183,7 +183,7 @@ const PostView = ({ post, userData }) => {
         </div>
       </div>
 
-      <PostContact community={community} />
+      <ContactLinks contact={community} />
 
       {/* Delete Modal */}
       <DeleteModal

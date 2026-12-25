@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import {
   getUserAction,
@@ -35,33 +35,50 @@ const ProfileUpdateModal = ({ user, isOpen, onClose }) => {
   const dispatch = useDispatch();
 
   const [isUpdating, setIsUpdating] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [showEmail, setShowEmail] = useState(false);
+  const [error, setError] = useState("");
   const [bio, setBio] = useState(user.bio ? user.bio : "");
   const [location, setLocation] = useState(user.location ? user.location : "");
   const [interests, setInterests] = useState(
     user.interests ? user.interests : ""
   );
 
+  useEffect(() => {
+    if (!isOpen) return;
+    setBio(user.bio || "");
+    setPhone(user.phone || "");
+    setShowEmail(Boolean(user.showEmail));
+    setLocation(user.location || "");
+    setInterests(user.interests || "");
+    setError("");
+  }, [isOpen, user]);
+
   const handleUpdateProfile = async () => {
     setIsUpdating(true);
 
     const formData = {
+      phone: phone.trim(),
+      showEmail,
       bio,
       location,
       interests,
     };
 
-    await dispatch(updateUserAction(user._id, formData));
+    const failure = await dispatch(updateUserAction(user._id, formData));
+    if (failure) {
+      setError(failure);
+      setIsUpdating(false);
+      return;
+    }
     await dispatch(getUserAction(user._id));
-    setBio("");
-    setLocation("");
-    setInterests("");
     setIsUpdating(false);
     onClose();
   };
 
   return (
     <Transition.Root show={isOpen} as={Fragment}>
-      <Dialog as="div" className="fixed inset-0 z-50" onClose={onClose}>
+      <Dialog as="div" className="fixed inset-0 z-50 overflow-y-auto" onClose={onClose}>
         <div className="flex min-h-screen items-center justify-center px-4 pt-4 text-center sm:block sm:p-0 md:pb-20">
           <Transition.Child
             as={Fragment}
@@ -100,6 +117,29 @@ const ProfileUpdateModal = ({ user, isOpen, onClose }) => {
                   >
                     Update Profile
                   </Dialog.Title>
+
+                  <label className="mt-4 block text-sm font-medium text-gray-700">
+                    Phone number (optional)
+                    <input
+                      type="tel"
+                      autoComplete="tel"
+                      maxLength={30}
+                      className="mt-1 block w-full rounded-md border-b border-gray-300 p-2"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                    />
+                  </label>
+                  <p className="mt-1 text-xs text-gray-500">
+                    Other signed-in users can see this number on your profile.
+                  </p>
+                  <label className="mt-3 flex items-center gap-2 text-sm text-gray-700">
+                    <input
+                      type="checkbox"
+                      checked={showEmail}
+                      onChange={(e) => setShowEmail(e.target.checked)}
+                    />
+                    Show my email to other signed-in users
+                  </label>
 
                   <div className="mt-4">
                     <div className="flex items-center space-x-2">
@@ -175,6 +215,7 @@ const ProfileUpdateModal = ({ user, isOpen, onClose }) => {
                 </div>
               </div>
 
+              {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
               <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
                 <button
                   disabled={isUpdating}

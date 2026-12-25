@@ -13,6 +13,12 @@ const userSchema = new Schema(
       unique: true,
       trim: true,
     },
+    phone: {
+      type: String,
+      trim: true,
+      maxlength: 30,
+    },
+    showEmail: { type: Boolean, default: false },
     password: {
       type: String,
       required: true,

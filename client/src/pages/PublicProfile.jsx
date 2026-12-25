@@ -14,6 +14,7 @@ import { FiUsers, FiUser, FiUserMinus, FiUserPlus } from "react-icons/fi";
 import { HiOutlineDocumentText } from "react-icons/hi2";
 import CommonLoading from "../components/loader/CommonLoading";
 import Tooltip from "../components/shared/Tooltip";
+import ContactLinks from "../components/shared/ContactLinks";
 
 const PublicProfile = () => {
   const location = useLocation();
@@ -147,6 +148,7 @@ const PublicProfile = () => {
           <h1 className="mt-3 text-center text-lg font-bold capitalize">
             {name}
           </h1>
+          <ContactLinks contact={userProfile} profile />
           <p className="ga-2 flex items-center justify-center text-center text-gray-500">
             <CiLocationOn className="text-lg" />
             {userLocation === "" ? "N/A" : userLocation}

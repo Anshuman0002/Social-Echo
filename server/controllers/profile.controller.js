@@ -92,7 +92,7 @@ const getPublicUser = async (req, res) => {
     const id = req.params.id;
 
     const user = await User.findById(id).select(
-      "-password -email -savedPosts -updatedAt"
+      "-password -savedPosts -updatedAt"
     );
 
     if (!user) {
@@ -140,6 +140,8 @@ const getPublicUser = async (req, res) => {
       avatar: user.avatar,
       location: user.location,
       bio: user.bio,
+      phone: user.phone,
+      email: user.showEmail ? user.email : undefined,
       role: user.role,
       interests: user.interests,
       totalPosts,

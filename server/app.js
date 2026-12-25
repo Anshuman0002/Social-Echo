@@ -50,6 +50,9 @@ app.use(passport.initialize());
 require("./config/passport.js");
 
 app.get("/health", (req, res) => {
+  if (process.env.RENDER_GIT_COMMIT) {
+    res.set("X-Deploy-Commit", process.env.RENDER_GIT_COMMIT.slice(0, 12));
+  }
   res.status(200).json({ status: "ok" });
 });
 

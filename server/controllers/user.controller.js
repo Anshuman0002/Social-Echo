@@ -217,6 +217,9 @@ const signin = async (req, res, next) => {
  */
 const getUser = async (req, res, next) => {
   try {
+    if (req.user.user._id.toString() !== req.params.id) {
+      return res.status(403).json({ message: "Use the public profile for other users" });
+    }
     const user = await User.findById(req.params.id).select("-password").lean();
 
     const totalPosts = await Post.countDocuments({ user: user._id });
@@ -440,7 +443,17 @@ const updateInfo = async (req, res) => {
       });
     }
 
-    const { location, interests, bio } = req.body;
+    const { location, interests, bio, phone } = req.body;
+    if (typeof req.body.showEmail === "boolean") {
+      user.showEmail = req.body.showEmail;
+    }
+    if (phone !== undefined) {
+      if (typeof phone !== "string" || phone.length > 30 ||
+          (phone.trim() && !/^\+?[\d ().-]*\d[\d ().-]*$/.test(phone.trim()))) {
+        return res.status(400).json({ message: "Enter a valid phone number" });
+      }
+      user.phone = phone.trim();
+    }
 
     user.location = location;
     user.interests = interests;

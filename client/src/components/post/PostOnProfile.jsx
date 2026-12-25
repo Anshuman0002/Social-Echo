@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from "react-router";
 import { useMemo } from "react";
-import PostContact from "./PostContact";
+import ContactLinks from "../shared/ContactLinks";
 
 const PostOnProfile = ({ post }) => {
   const navigate = useNavigate();
@@ -66,7 +66,7 @@ const PostOnProfile = ({ post }) => {
           </div>
         </div>
       </div>
-      {isMember && <PostContact community={community} />}
+      {isMember && <ContactLinks contact={community} />}
     </div>
   );
 };
