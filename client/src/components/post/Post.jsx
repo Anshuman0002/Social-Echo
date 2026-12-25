@@ -6,6 +6,7 @@ import { PhotoProvider, PhotoView } from "react-photo-view";
 import { HiOutlineChatBubbleOvalLeft, HiOutlineTrash } from "react-icons/hi2";
 import DeleteModal from "../modals/DeleteModal";
 import Like from "./Like";
+import PostContact from "./PostContact";
 import "react-photo-view/dist/react-photo-view.css";
 
 const Post = ({ post, showDelete = true }) => {
@@ -110,6 +111,7 @@ const Post = ({ post, showDelete = true }) => {
           </button>
         )}
       </footer>
+      <PostContact community={community} />
       {showModal && (
         <DeleteModal
           showModal={showModal}

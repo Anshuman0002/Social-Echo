@@ -1,5 +1,6 @@
 import { useNavigate, useLocation } from "react-router";
 import { useMemo } from "react";
+import PostContact from "./PostContact";
 
 const PostOnProfile = ({ post }) => {
   const navigate = useNavigate();
@@ -19,8 +20,8 @@ const PostOnProfile = ({ post }) => {
       className={`bg-white rounded-md p-3 border my-2 cursor-pointer transition-all duration-300 ${
         isMember ? "hover:shadow-md" : "opacity-50 pointer-events-none"
       }`}
-      onClick={() => {
-        if (isMember) {
+      onClick={(event) => {
+        if (isMember && !event.target.closest("a")) {
           navigate(`/my/post/${post._id}`, {
             state: { from: location.pathname },
           });
@@ -65,6 +66,7 @@ const PostOnProfile = ({ post }) => {
           </div>
         </div>
       </div>
+      {isMember && <PostContact community={community} />}
     </div>
   );
 };

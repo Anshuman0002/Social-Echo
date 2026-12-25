@@ -12,6 +12,8 @@ const Report = require("../models/report.model");
 const PendingPost = require("../models/pendingPost.model");
 const fs = require("fs");
 
+const communityFields = "name phone email";
+
 const createPost = async (req, res) => {
   try {
     const { communityId, content } = req.body;
@@ -50,7 +52,7 @@ const createPost = async (req, res) => {
 
     const post = await Post.findById(postId)
       .populate("user", "name avatar")
-      .populate("community", "name")
+      .populate("community", communityFields)
       .lean();
 
     post.createdAt = dayjs(post.createdAt).fromNow();
@@ -113,7 +115,7 @@ const confirmPost = async (req, res) => {
 
     const post = await Post.findById(_id)
       .populate("user", "name avatar")
-      .populate("community", "name")
+      .populate("community", communityFields)
       .lean();
 
     post.createdAt = dayjs(post.createdAt).fromNow();
@@ -201,7 +203,7 @@ const getPost = async (req, res) => {
 const findPostById = async (postId) =>
   await Post.findById(postId)
     .populate("user", "name avatar")
-    .populate("community", "name")
+    .populate("community", communityFields)
     .lean();
 
 const findCommentsByPostId = async (postId) =>
@@ -242,7 +244,7 @@ const getPosts = async (req, res) => {
         createdAt: -1,
       })
       .populate("user", "name avatar")
-      .populate("community", "name")
+      .populate("community", communityFields)
       .skip(parseInt(skip))
       .limit(parseInt(limit))
       .lean();
@@ -300,7 +302,7 @@ const getCommunityPosts = async (req, res) => {
         createdAt: -1,
       })
       .populate("user", "name avatar")
-      .populate("community", "name")
+      .populate("community", communityFields)
       .skip(parseInt(skip))
       .limit(parseInt(limit))
       .lean();
@@ -353,7 +355,7 @@ const getFollowingUsersPosts = async (req, res) => {
         createdAt: -1,
       })
       .populate("user", "name avatar")
-      .populate("community", "name")
+      .populate("community", communityFields)
       .limit(20)
       .lean();
 
@@ -429,7 +431,7 @@ const likePost = async (req, res) => {
       }
     )
       .populate("user", "name avatar")
-      .populate("community", "name");
+      .populate("community", communityFields);
 
     if (!updatedPost) {
       return res.status(404).json({
@@ -467,7 +469,7 @@ const unlikePost = async (req, res) => {
       }
     )
       .populate("user", "name avatar")
-      .populate("community", "name");
+      .populate("community", communityFields);
 
     if (!updatedPost) {
       return res.status(404).json({
@@ -557,7 +559,7 @@ const saveOrUnsavePost = async (req, res, operation) => {
         path: "savedPosts",
         populate: {
           path: "community",
-          select: "name",
+          select: communityFields,
         },
       });
 
@@ -604,7 +606,7 @@ const getSavedPosts = async (req, res) => {
       _id: { $in: user.savedPosts },
     })
       .populate("user", "name avatar")
-      .populate("community", "name");
+      .populate("community", communityFields);
 
     const formattedPosts = savedPosts.map((post) => ({
       ...post.toObject(),
@@ -651,7 +653,7 @@ const getPublicPosts = async (req, res) => {
       user: publicUserId,
     })
       .populate("user", "_id name avatar")
-      .populate("community", "_id name")
+      .populate("community", communityFields)
       .sort("-createdAt")
       .limit(10)
       .exec();

@@ -17,6 +17,14 @@ const communitySchema = new Schema(
     banner: {
       type: String,
     },
+    phone: {
+      type: String,
+      trim: true,
+    },
+    email: {
+      type: String,
+      trim: true,
+    },
 
     moderators: [
       {

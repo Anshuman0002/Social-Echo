@@ -252,7 +252,7 @@ const getUser = async (req, res, next) => {
       user.duration = `${durationYears} years`;
     }
     const posts = await Post.find({ user: user._id })
-      .populate("community", "name members")
+      .populate("community", "name members phone email")
       .limit(20)
       .lean()
       .sort({ createdAt: -1 });
